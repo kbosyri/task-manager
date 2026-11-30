@@ -1,4 +1,17 @@
+using Microsoft.EntityFrameworkCore;
+using TaskManager.Infrastructure.persistance;
+
 var builder = WebApplication.CreateBuilder(args);
+
+var connectionString =
+    builder.Configuration.GetConnectionString("TaskManager")
+    ?? throw new InvalidOperationException(
+        "Database connection string 'TaskManager' was not found."
+    );
+
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseMySQL(connectionString)
+);
 
 // Add services to the container.
 
