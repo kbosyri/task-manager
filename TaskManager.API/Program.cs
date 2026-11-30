@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TaskManager.Infrastructure;
 using TaskManager.Infrastructure.persistance;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +13,8 @@ var connectionString =
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseMySQL(connectionString)
 );
+
+builder.Services.AddInfrastructure();
 
 // Add services to the container.
 
