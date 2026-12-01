@@ -54,7 +54,8 @@ namespace TaskManager.API.Controllers
             return Ok(new
             {
                 message = "Login successful.",
-                userId = result.UserId
+                userId = result.UserId,
+                accessToken = result.Token
             });
         }
     }

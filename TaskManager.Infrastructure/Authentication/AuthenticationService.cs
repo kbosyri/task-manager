@@ -8,10 +8,12 @@ namespace TaskManager.Infrastructure.Authentication;
 public class AuthenticationService : IAuthenticationService
 {
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IJwtTokenGenerator _jwtTokenGenerator;
 
-    public AuthenticationService(UserManager<ApplicationUser> userManager)
+    public AuthenticationService(UserManager<ApplicationUser> userManager, IJwtTokenGenerator jwtTokenGenerator)
     {
         _userManager = userManager;
+        _jwtTokenGenerator = jwtTokenGenerator;
     }
 
     public async Task<AuthenticationResult> RegisterAsync(
@@ -31,6 +33,7 @@ public class AuthenticationService : IAuthenticationService
             return new AuthenticationResult(
                 false,
                 null,
+                null,
                 result.Errors.Select(error => error.Description)
             );
         }
@@ -38,6 +41,7 @@ public class AuthenticationService : IAuthenticationService
         return new AuthenticationResult(
             true,
             user.Id,
+            null,
             Array.Empty<string>()
         );
     }
@@ -52,6 +56,7 @@ public class AuthenticationService : IAuthenticationService
         {
             return new AuthenticationResult(
                 false,
+                null,
                 null,
                 new[] { "Invalid email or password." }
             );
@@ -68,13 +73,20 @@ public class AuthenticationService : IAuthenticationService
             return new AuthenticationResult(
                 false,
                 null,
+                null,
                 new[] { "Invalid email or password." }
             );
         }
 
+        var token = _jwtTokenGenerator.GenerateToken(
+            user.Id,
+            user.Email!
+        );
+
         return new AuthenticationResult(
             true,
             user.Id,
+            token,
             Array.Empty<string>()
         );
 
