@@ -5,7 +5,7 @@ using TaskManager.Infrastructure.identity;
 
 namespace TaskManager.Infrastructure.Authentication;
 
-public class AuthenticationService: IAuthenticationService
+public class AuthenticationService : IAuthenticationService
 {
     private readonly UserManager<ApplicationUser> _userManager;
 
@@ -14,9 +14,9 @@ public class AuthenticationService: IAuthenticationService
         _userManager = userManager;
     }
 
-     public async Task<AuthenticationResult> RegisterAsync(
-        RegisterRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<AuthenticationResult> RegisterAsync(
+       RegisterRequest request,
+       CancellationToken cancellationToken = default)
     {
         var user = new ApplicationUser
         {
@@ -40,5 +40,43 @@ public class AuthenticationService: IAuthenticationService
             user.Id,
             Array.Empty<string>()
         );
+    }
+
+    public async Task<AuthenticationResult> LoginAsync(
+        LoginRequest request,
+        CancellationToken cancellationToken)
+    {
+        var user = await _userManager.FindByEmailAsync(request.Email);
+
+        if (user is null)
+        {
+            return new AuthenticationResult(
+                false,
+                null,
+                new[] { "Invalid email or password." }
+            );
+        }
+
+        var passwordIsValid = await _userManager.CheckPasswordAsync(
+        user,
+        request.Password
+    );
+
+
+        if (!passwordIsValid)
+        {
+            return new AuthenticationResult(
+                false,
+                null,
+                new[] { "Invalid email or password." }
+            );
+        }
+
+        return new AuthenticationResult(
+            true,
+            user.Id,
+            Array.Empty<string>()
+        );
+
     }
 }
