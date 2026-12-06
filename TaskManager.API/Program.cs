@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TaskManager.Infrastructure;
 using TaskManager.Infrastructure.Authentication;
-using TaskManager.Infrastructure.persistance;
+using TaskManager.Infrastructure.Persistance;
 
 var builder = WebApplication.CreateBuilder(args);
 

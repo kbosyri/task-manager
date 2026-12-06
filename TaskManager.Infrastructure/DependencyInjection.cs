@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TaskManager.Application.Authentication;
 using TaskManager.Infrastructure.Authentication;
 using TaskManager.Infrastructure.identity;
-using TaskManager.Infrastructure.persistance;
+using TaskManager.Infrastructure.Persistance;
 
 namespace TaskManager.Infrastructure;
 
