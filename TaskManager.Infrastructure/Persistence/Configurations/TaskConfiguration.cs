@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using DomainTask = TaskManager.Domain.TaskManagement.Tasks.Task;
 using TaskManager.Domain.ProjectManagement.Projects;
 using TaskManager.Domain.TaskManagement.Tasks;
+using TaskManager.Infrastructure.identity;
 
 namespace TaskManager.Infrastructure.Persistence.Configurations;
 
@@ -53,6 +54,16 @@ public class TaskConfiguration : IEntityTypeConfiguration<DomainTask>
         builder.HasOne<Project>()
             .WithMany()
             .HasForeignKey(task => task.ProjectId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(task => task.CreatedBy)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(task => task.AssignedUserId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasMany<TaskHistoryEntry>(task => task.History)

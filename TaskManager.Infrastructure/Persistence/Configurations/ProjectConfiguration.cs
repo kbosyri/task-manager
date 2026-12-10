@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TaskManager.Domain.ProjectManagement.Projects;
+using TaskManager.Infrastructure.identity;
 
 namespace TaskManager.Infrastructure.Persistence.Configurations;
 
@@ -22,6 +23,11 @@ public class ProjectConfiguration : IEntityTypeConfiguration<Project>
         builder.Property(project => project.OwnerId)
             .IsRequired();
 
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(project => project.OwnerId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.Property(project => project.CreatedAt)
             .IsRequired();
 
@@ -35,20 +41,25 @@ public class ProjectConfiguration : IEntityTypeConfiguration<Project>
         builder.OwnsMany(project => project.Memberships, membership =>
         {
             membership.ToTable("ProjectMemberships");
-        
+
             membership.WithOwner()
                 .HasForeignKey("ProjectId");
-        
+
             membership.HasKey("ProjectId", "UserId");
-        
+
             membership.Property(m => m.UserId)
                 .IsRequired();
-        
+
             membership.Property(m => m.IsAdministrator)
                 .IsRequired();
-        
+
             membership.Property(m => m.JoinedAt)
                 .IsRequired();
+
+             membership.HasOne<ApplicationUser>()
+                .WithMany()
+                .HasForeignKey(m => m.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.Navigation(project => project.Memberships)

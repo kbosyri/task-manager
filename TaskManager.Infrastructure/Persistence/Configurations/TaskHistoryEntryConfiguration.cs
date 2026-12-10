@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TaskManager.Domain.TaskManagement.Tasks;
+using TaskManager.Infrastructure.identity;
 using DomainTask = TaskManager.Domain.TaskManagement.Tasks.Task;
 
 namespace TaskManager.Infrastructure.Persistence.Configurations;
@@ -28,5 +29,10 @@ public class TaskHistoryEntryConfiguration
 
         builder.Property(entry => entry.CreatedBy)
             .IsRequired();
+
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(entry => entry.CreatedBy)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -6,10 +6,11 @@ using TaskManager.Infrastructure.identity;
 using TaskManager.Domain.ProjectManagement.Projects;
 using TaskManager.Domain.TaskManagement.Tasks;
 using DomainTask = TaskManager.Domain.TaskManagement.Tasks.Task;
+using TaskManager.Application.Common.Abstractions;
 
 namespace TaskManager.Infrastructure.Persistance;
 
-public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
+public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>, IUnitOfWork
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
     {

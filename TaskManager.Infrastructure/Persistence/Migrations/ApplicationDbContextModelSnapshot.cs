@@ -174,6 +174,8 @@ namespace TaskManager.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OwnerId");
+
                     b.ToTable("Projects", (string)null);
                 });
 
@@ -225,6 +227,10 @@ namespace TaskManager.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AssignedUserId");
+
+                    b.HasIndex("CreatedBy");
+
                     b.HasIndex("ProjectId");
 
                     b.ToTable("Tasks", (string)null);
@@ -251,6 +257,8 @@ namespace TaskManager.Infrastructure.Persistence.Migrations
                         .HasColumnType("char(36)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedBy");
 
                     b.HasIndex("TaskId");
 
@@ -375,13 +383,18 @@ namespace TaskManager.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("TaskManager.Domain.ProjectManagement.Projects.Project", b =>
                 {
+                    b.HasOne("TaskManager.Infrastructure.identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.OwnsMany("TaskManager.Domain.ProjectManagement.Projects.ProjectMembership", "Memberships", b1 =>
                         {
                             b1.Property<Guid>("ProjectId")
                                 .HasColumnType("char(36)");
 
                             b1.Property<Guid>("UserId")
-                                .ValueGeneratedOnAdd()
                                 .HasColumnType("char(36)");
 
                             b1.Property<bool>("IsAdministrator")
@@ -392,10 +405,18 @@ namespace TaskManager.Infrastructure.Persistence.Migrations
 
                             b1.HasKey("ProjectId", "UserId");
 
+                            b1.HasIndex("UserId");
+
                             b1.ToTable("ProjectMemberships", (string)null);
 
                             b1.WithOwner()
                                 .HasForeignKey("ProjectId");
+
+                            b1.HasOne("TaskManager.Infrastructure.identity.ApplicationUser", null)
+                                .WithMany()
+                                .HasForeignKey("UserId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired();
                         });
 
                     b.Navigation("Memberships");
@@ -403,6 +424,17 @@ namespace TaskManager.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("TaskManager.Domain.TaskManagement.Tasks.Task", b =>
                 {
+                    b.HasOne("TaskManager.Infrastructure.identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AssignedUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TaskManager.Infrastructure.identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("TaskManager.Domain.ProjectManagement.Projects.Project", null)
                         .WithMany()
                         .HasForeignKey("ProjectId")
@@ -412,6 +444,12 @@ namespace TaskManager.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("TaskManager.Domain.TaskManagement.Tasks.TaskHistoryEntry", b =>
                 {
+                    b.HasOne("TaskManager.Infrastructure.identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("TaskManager.Domain.TaskManagement.Tasks.Task", null)
                         .WithMany("History")
                         .HasForeignKey("TaskId")
