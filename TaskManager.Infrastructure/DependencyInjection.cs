@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TaskManager.Application.Authentication;
 using TaskManager.Application.Common.Abstractions;
 using TaskManager.Application.ProjectManagement.Abstractions;
+using TaskManager.Application.ProjectManagement.Projects;
 using TaskManager.Application.TaskManagement.Abstractions;
 using TaskManager.Infrastructure.Authentication;
 using TaskManager.Infrastructure.identity;
@@ -28,6 +29,8 @@ public static class DependencyInjection
 
         services.AddScoped<IUnitOfWork>(provider =>
             provider.GetRequiredService<ApplicationDbContext>());
+
+        services.AddScoped<CreateProjectUseCase>();
 
         return services;
     }
