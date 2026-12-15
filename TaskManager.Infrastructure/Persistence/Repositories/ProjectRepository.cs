@@ -29,4 +29,35 @@ public class ProjectRepository : IProjectRepository
     {
         _context.Projects.Add(project);
     }
+
+    public async Task<IReadOnlyList<Project>> GetForUserAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Projects
+            .AsNoTracking()
+            .Where(project =>
+                project.DeletedAt == null &&
+                (
+                    project.OwnerId == userId ||
+                    project.Memberships.Any(
+                        membership => membership.UserId == userId)
+                ))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<Project?> GetForUserByIdAsync(Guid projectId, Guid userId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Projects
+            .AsNoTracking()
+            .Include(project => project.Memberships)
+            .FirstOrDefaultAsync(
+                project =>
+                    project.Id == projectId &&
+                    project.DeletedAt == null &&
+                    (
+                        project.OwnerId == userId ||
+                        project.Memberships.Any(
+                            membership => membership.UserId == userId)
+                    ),
+                cancellationToken);
+    }
 }

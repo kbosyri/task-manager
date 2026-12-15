@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using TaskManager.Application.Authentication;
 using TaskManager.Application.Common.Abstractions;
+using TaskManager.Application.Identity.Abstractions;
 using TaskManager.Application.ProjectManagement.Abstractions;
 using TaskManager.Application.ProjectManagement.Projects;
 using TaskManager.Application.TaskManagement.Abstractions;
@@ -31,6 +32,12 @@ public static class DependencyInjection
             provider.GetRequiredService<ApplicationDbContext>());
 
         services.AddScoped<CreateProjectUseCase>();
+        services.AddScoped<GetUserProjectsUseCase>();
+        services.AddScoped<GetProjectDetailsUseCase>();
+        services.AddScoped<UpdateProjectUseCase>();
+
+        services.AddScoped<IUserAccountRepository, UserAccountRepository>();
+        services.AddScoped<AddProjectMemberUseCase>();
 
         return services;
     }
