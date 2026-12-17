@@ -15,19 +15,22 @@ public class ProjectsController : ControllerBase
     private readonly GetProjectDetailsUseCase _getProjectDetailsUseCase;
     private readonly UpdateProjectUseCase _updateProjectUseCase;
     private readonly AddProjectMemberUseCase _addProjectMemberUseCase;
+    private readonly RemoveProjectMemberUseCase _removeProjectMemberUseCase;
 
     public ProjectsController(
         CreateProjectUseCase createProjectUseCase,
         GetUserProjectsUseCase getUserProjectsUseCase,
         GetProjectDetailsUseCase getProjectDetailsUseCase,
         UpdateProjectUseCase updateProjectUseCase,
-        AddProjectMemberUseCase addProjectMemberUseCase)
+        AddProjectMemberUseCase addProjectMemberUseCase,
+        RemoveProjectMemberUseCase removeProjectMemberUseCase)
     {
         _createProjectUseCase = createProjectUseCase;
         _getUserProjectsUseCase = getUserProjectsUseCase;
         _getProjectDetailsUseCase = getProjectDetailsUseCase;
         _updateProjectUseCase = updateProjectUseCase;
         _addProjectMemberUseCase = addProjectMemberUseCase;
+        _removeProjectMemberUseCase = removeProjectMemberUseCase;
     }
 
     [HttpPost]
@@ -144,6 +147,45 @@ public class ProjectsController : ControllerBase
 
             AddProjectMemberResult.AlreadyMember => Conflict(
                 "The user is already a member of this project."),
+
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
+    }
+
+    [HttpDelete("{projectId:guid}/members/{memberId:guid}")]
+    public async Task<IActionResult> RemoveMember(
+        [FromRoute] Guid projectId,
+        [FromRoute] Guid memberId,
+        CancellationToken cancellationToken)
+    {
+        var userIdValue =
+            User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
+
+        if (!Guid.TryParse(userIdValue, out var actorId))
+            return Unauthorized();
+
+        var result = await _removeProjectMemberUseCase.ExecuteAsync(
+            projectId,
+            actorId,
+            memberId,
+            cancellationToken);
+
+        return result switch
+        {
+            RemoveProjectMemberResult.Removed => NoContent(),
+
+            RemoveProjectMemberResult.ProjectNotFound => NotFound(),
+
+            RemoveProjectMemberResult.MemberNotFound => NotFound(),
+
+            RemoveProjectMemberResult.Forbidden => Forbid(),
+
+            RemoveProjectMemberResult.CannotRemoveOwner =>
+                Conflict("The project owner cannot be removed."),
+
+            RemoveProjectMemberResult.CannotRemoveAdministrator =>
+                Forbid(),
 
             _ => StatusCode(StatusCodes.Status500InternalServerError)
         };

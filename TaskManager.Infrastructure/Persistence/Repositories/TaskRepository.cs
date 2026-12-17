@@ -37,4 +37,15 @@ public class TaskRepository : ITaskRepository
     {
         _context.Tasks.Add(task);
     }
+
+    public async Task<IReadOnlyList<DomainTask>> GetAssignedToUserInProjectAsync(Guid projectId, Guid userId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Tasks
+            .Include(task => task.History)
+            .Where(task =>
+                task.ProjectId == projectId &&
+                task.AssignedUserId == userId &&
+                task.DeletedAt == null)
+            .ToListAsync(cancellationToken);
+    }
 }

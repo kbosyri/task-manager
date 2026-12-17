@@ -39,6 +39,8 @@ public static class DependencyInjection
         services.AddScoped<IUserAccountRepository, UserAccountRepository>();
         services.AddScoped<AddProjectMemberUseCase>();
 
+        services.AddScoped<RemoveProjectMemberUseCase>();
+
         return services;
     }
 }

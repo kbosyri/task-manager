@@ -11,4 +11,6 @@ public interface ITaskRepository
     IReadOnlyList<DomainTask> GetByProjectId(Guid projectId);
 
     void Add(DomainTask task);
+
+    Task<IReadOnlyList<DomainTask>> GetAssignedToUserInProjectAsync(Guid projectId, Guid userId, CancellationToken cancellationToken = default);
 }
